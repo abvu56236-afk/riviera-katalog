@@ -85,7 +85,7 @@ el('button',box,{textContent:'+',ariaLabel:'Ko‘paytirish',onclick:()=>set(c,(c
 ctl[c]={add,box,inp,quick:quick(d,c)};draw(c)})});
 const id=n=>C.findIndex(c=>c[0]===n);
 const TES=['Duz tesma','Zarli duz tesma','Rangli duz tesma','Trikolor duz tesma','Ramkali tesma','Shim tesma','Dekor lenta','Remen','Keng tesma'];
-const TOP=[['Tesma',null],['Ekstrafor','Ekstrafor'],['Arqon','Arqon'],['Yoqa','Yoqa']];
+const TOP=[['Yoqa','Yoqa'],['Arqon','Arqon'],['Tesma',null],['Ekstrafor','Ekstrafor']];
 let view='';
 function tile(label,cat,go){const b=el('button',$('menu'),{onclick:go});el('img',b,{src:ART['c_'+(label==='Dekor lenta'?'Lenta':label)]||ART['c_'+cat],alt:''});el('span',b,{textContent:label})}
 function show(v){view=v;const m=$('menu');m.textContent='';C.forEach((c,i)=>$('s'+i).hidden=v!==c[0]);m.hidden=!(v===''||v==='Tesma');$('back').hidden=v==='';$('nav').hidden=v==='';
