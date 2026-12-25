@@ -68,19 +68,19 @@ const $=i=>document.getElementById(i);
 const unit={};C.forEach(([,u,a])=>a.forEach(x=>unit[x[0]]=u));
 let cart={};try{cart=JSON.parse(localStorage.getItem('rv'))||{}}catch(e){}
 const el=(t,p,o)=>{const e=document.createElement(t);Object.assign(e,o||{});p&&p.append(e);return e};
-const ctl={};
+const ctl={},opened=new Set();
 function quick(p,c,after){const q=el('div',p,{className:'quick'});el('button',q,{textContent:'0',ariaLabel:'Nolga tushirish',onclick:()=>{set(c,0);after&&after()}});[100,1000].forEach(k=>el('button',q,{textContent:'+'+k,onclick:()=>{set(c,(cart[c]||0)+k);after&&after()}}));return q}
 function total(){const s={};for(const c in cart)if(unit[c])s[unit[c]]=(s[unit[c]]||0)+cart[c];return Object.keys(cart).length+' xil · '+Object.entries(s).map(([u,n])=>n+' '+u).join(', ')}
 function set(c,n){n=Math.max(0,Math.min(100000,Math.floor(+n)||0));n?cart[c]=n:delete cart[c];try{localStorage.setItem('rv',JSON.stringify(cart))}catch(e){}draw(c)}
-function draw(c){const n=cart[c]||0,k=ctl[c];if(k){k.add.hidden=!!n;k.box.hidden=!n;k.quick.hidden=!n;if(document.activeElement!==k.inp)k.inp.value=n||''}
+function draw(c){const n=cart[c]||0,k=ctl[c];if(k){if(n)opened.add(c);const on=opened.has(c);k.add.hidden=on;k.box.hidden=!on;k.quick.hidden=!on;if(document.activeElement!==k.inp)k.inp.value=n}
 const t=Object.keys(cart).length;$('bar').hidden=!t;$('open').textContent='Savatcha: '+total();$('badge').hidden=!t;$('badge').textContent=t;link()}
 C.forEach(([title,u,a],i)=>{
 const s=el('section',$('main'),{id:'s'+i,hidden:true});el('h2',s,{textContent:title});
 a.forEach(([c,f,w,h])=>{const d=el('div',s,{className:'it'});el('img',d,{src:IMG[f],width:w,height:h,loading:'lazy',alt:title+' '+c});
 const r=el('div',d,{className:'row'});el('b',r,{textContent:c});
-const add=el('button',r,{textContent:'Tanlash',onclick:()=>set(c,u==='metr'?10:1)});
+const add=el('button',r,{textContent:'Tanlash',onclick:()=>{opened.add(c);draw(c)}});
 const box=el('div',r,{className:'q'});el('button',box,{textContent:'−',ariaLabel:'Kamaytirish',onclick:()=>set(c,(cart[c]||0)-1)});
-const inp=el('input',box,{type:'number',inputMode:'numeric',min:0,ariaLabel:c+' miqdori',onchange:e=>set(c,e.target.value)});
+const inp=el('input',box,{type:'number',inputMode:'numeric',min:0,ariaLabel:c+' miqdori',onfocus:e=>e.target.select(),onchange:e=>set(c,e.target.value)});
 el('button',box,{textContent:'+',ariaLabel:'Ko‘paytirish',onclick:()=>set(c,(cart[c]||0)+1)});el('span',box,{textContent:u});
 ctl[c]={add,box,inp,quick:quick(d,c)};draw(c)})});
 const id=n=>C.findIndex(c=>c[0]===n);
