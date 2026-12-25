@@ -50,6 +50,7 @@ nav{padding-right:76px}
 <div id="bar" hidden><button class="on" id="open"></button></div>
 <dialog id="dlg"><div class="row"><h2 style="margin:0">Buyurtma</h2><button id="close">Yopish</button></div>
 <ul id="list"></ul>
+<button id="clear" style="width:100%;margin-bottom:12px;color:#c0262c">Savatchani tozalash</button>
 <input id="nm" placeholder="Ismingiz"><input id="ph" type="tel" placeholder="Telefon raqamingiz"><textarea id="nt" rows="2" placeholder="Izoh (ixtiyoriy)"></textarea>
 <a class="btn on" id="send" target="_blank" rel="noopener" style="width:100%">Telegramda yuborish</a>
 <button id="copy" style="width:100%;margin-top:8px">Matnni nusxalash</button></dialog>
@@ -92,13 +93,16 @@ function text(){const l=['Assalomu alaykum! Men quyidagi mahsulotlarga buyurtma 
 const o=[];for(const[t,,a]of C)for(const[c]of a)if(cart[c]){l.push(t+' '+c+' — '+cart[c]+' '+unit[c]);o.push(c+'-'+cart[c])}if(o.length)l.push('Rasmlari: '+PAGE+'?o='+encodeURIComponent(o.join('.')));
 if($('nm').value)l.push('Ism: '+$('nm').value);if($('ph').value)l.push('Tel: '+$('ph').value);if($('nt').value)l.push('Izoh: '+$('nt').value);l.push('Narxi va tayyor bo‘lish muddatini yozib yuborsangiz. Rahmat!');return l}
 function link(){const l=text();$('send').href=SELLER?'https://t.me/'+SELLER+'?text='+encodeURIComponent(l.join('\n')):'https://t.me/share/url?url='+encodeURIComponent(l[0])+'&text='+encodeURIComponent(l.slice(1).join('\n'))}
-function list(){const ul=$('list');ul.textContent='';
+let sure=0;
+function arm(on){clearTimeout(sure);$('clear').textContent=on?'Rostdan o‘chirilsinmi? Yana bir bosing':'Savatchani tozalash';sure=on?setTimeout(()=>arm(false),3000):0}
+function list(){const ul=$('list');ul.textContent='';$('clear').hidden=!Object.keys(cart).length;
 if(!Object.keys(cart).length)el('li',ul,{textContent:'Savatcha bo‘sh'});
 for(const c in cart){if(!unit[c])continue;const li=el('li',ul);el('b',li,{textContent:c});const q=el('div',li,{className:'q'});
 const go=n=>{set(c,n);list();link()};
 el('button',q,{textContent:'−',ariaLabel:'Kamaytirish',onclick:()=>go(cart[c]-1)});el('input',q,{type:'number',inputMode:'numeric',min:0,value:cart[c],ariaLabel:c+' miqdori',onchange:e=>go(e.target.value)});el('button',q,{textContent:'+',ariaLabel:'Ko‘paytirish',onclick:()=>go(cart[c]+1)});el('span',q,{textContent:unit[c]})}
 if(Object.keys(cart).length)el('li',ul,{textContent:'Jami: '+total()})}
 $('open').onclick=$('cartbtn').onclick=()=>{list();link();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();
+$('clear').onclick=()=>{if(!sure)return arm(true);arm(false);Object.keys(cart).forEach(c=>set(c,0));list();link()};
 ['nm','ph','nt'].forEach(i=>$(i).oninput=link);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text().join('\n'));$('copy').textContent='Nusxalandi'}catch(e){$('copy').textContent='Nusxalab bo‘lmadi'}};
 for(const c in cart)if(!unit[c])delete cart[c];draw();
